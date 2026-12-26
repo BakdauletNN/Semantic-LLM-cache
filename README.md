@@ -3,8 +3,6 @@
 [![CI](https://github.com)](https://github.com)
 
 
-
-
  
 A ChatGPT-style web app that sits between a user and a paid LLM API. The long-term goal is to **save tokens**: if a new message means the same as an earlier one, reuse the earlier answer instead of paying for a new LLM call. If only one detail changed (for example, only the colour of a car), ask the LLM only about that detail.
  

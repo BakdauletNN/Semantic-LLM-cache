@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: llmcache
       POSTGRES_USER: llmcache
-      POSTGRES_PASSWORD: llmcache   #for ony dev
+      POSTGRES_PASSWORD: llmcache
     ports:
       - "5433:5432"
     volumes:
@@ -26,6 +26,20 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  gateway:
+    build: ./gateway
+    container_name: llmcache-gateway
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/llmcache
+      SPRING_DATASOURCE_USERNAME: llmcache
+      SPRING_DATASOURCE_PASSWORD: llmcache
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me-1234}
+    ports:
+      - "8080:8080"
 
 volumes:
   pgdata:

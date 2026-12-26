@@ -1,0 +1,7 @@
+package com.llmcache.gateway.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record MessageSend(@NotBlank @Size(max = 4000) String content) {
+}

@@ -20,5 +20,10 @@ public class GlobalExceptionHandler {
     public Map<String, String> handleInvalidCredentials(InvalidCredentialsException e) {
         return Map.of("error", e.getMessage());
     }
+    @ExceptionHandler(ChatNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleChatNotFound(ChatNotFoundException e) {
+        return Map.of("error", e.getMessage());
+    }
 }
 

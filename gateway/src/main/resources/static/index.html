@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic LLM Cache</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <section id="auth-view">
+    <h1>Semantic LLM Cache</h1>
+    <input id="email" type="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Пароль (минимум 8 символов)">
+    <div class="row">
+      <button id="login-btn">Войти</button>
+      <button id="register-btn" class="secondary">Регистрация</button>
+    </div>
+    <p id="auth-error" class="error"></p>
+  </section>
+
+  <section id="app-view" hidden>
+    <aside>
+      <div class="user-bar">
+        <span id="user-email"></span>
+        <button id="logout-btn" class="secondary">Выйти</button>
+      </div>
+      <button id="new-chat-btn">+ Новый чат</button>
+      <ul id="chat-list"></ul>
+    </aside>
+
+    <main>
+      <div id="messages"></div>
+      <p id="app-error" class="error"></p>
+      <form id="message-form">
+        <input id="message-input" placeholder="Напишите сообщение..." autocomplete="off">
+        <button type="submit">Отправить</button>
+      </form>
+    </main>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
