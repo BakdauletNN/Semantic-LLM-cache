@@ -2,24 +2,42 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./gateway
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: llmcache
+          POSTGRES_USER: llmcache
+          POSTGRES_PASSWORD: llmcache
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U llmcache -d llmcache"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
-    - name: Build and test with Maven
-      run: ./mvnw test
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Create test database
+        run: PGPASSWORD=llmcache psql -h localhost -p 5433 -U llmcache -d llmcache -c "CREATE DATABASE llmcache_test;"
+
+      - name: Run tests
+        working-directory: gateway
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test

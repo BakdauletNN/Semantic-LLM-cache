@@ -1,6 +1,6 @@
 # Semantic LLM Cache Gateway
  
-[![CI](https://github.com)](https://github.com)
+https://github.com/BakdauletNN/Semantic-LLM-cache/actions/workflows/ci.yml/badge.svg
 
 
  
