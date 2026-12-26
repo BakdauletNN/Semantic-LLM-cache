@@ -1,4 +1,4 @@
-package com.llmcache.gateway;
+package com.llmcache.gateway.controller;
 
 import java.util.Map;
 
