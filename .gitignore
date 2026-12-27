@@ -6,3 +6,14 @@ ai/app/__pycache__/
 ai/tests/__pycache__/
 gateway/ui/node_modules/
 gateway/ui/semantic_pb.js
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+target/
+
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+target/

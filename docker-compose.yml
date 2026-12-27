@@ -36,6 +36,7 @@ services:
       AI_DATABASE_URL: postgresql://llmcache:llmcache@postgres:5432/llmcache
       HF_HOME: /models
       AI_CACHE_SIMILARITY_THRESHOLD: ${AI_CACHE_SIMILARITY_THRESHOLD:-0.90}
+      AI_PARTIAL_ENABLED: ${AI_PARTIAL_ENABLED:-false}
     volumes:
       - ai-models:/models
     ports:
@@ -66,7 +67,6 @@ services:
       SPRING_DATASOURCE_PASSWORD: llmcache
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me-1234}
       AI_MODE: python
-      AI_BASE_URL: http://ai:8000
       AI_GRPC_HOST: ai
       AI_GRPC_PORT: 50051
     ports:
@@ -101,30 +101,6 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
-
-  envoy:
-    image: envoyproxy/envoy:v1.32-latest
-    container_name: llmcache-envoy
-    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "grpc-web"]
-    volumes:
-      - ./observability/envoy.yaml:/etc/envoy/envoy.yaml:ro
-    ports:
-      - "8081:8081"
-    depends_on:
-      - gateway
-
-  envoy-ide:
-    image: envoyproxy/envoy:v1.32-latest
-    container_name: llmcache-envoy-ide
-    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "grpc-web-ide"]
-    volumes:
-      - ./observability/envoy-ide.yaml:/etc/envoy/envoy.yaml:ro
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    ports:
-      - "8081:8081"
-    profiles:
-      - ide
 
 volumes:
   pgdata:
