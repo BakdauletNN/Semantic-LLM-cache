@@ -17,3 +17,5 @@ __pycache__/
 *.pyc
 .venv/
 target/
+ai/semantic_pb2*.py
+*.sqlite3
