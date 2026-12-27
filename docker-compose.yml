@@ -27,19 +27,107 @@ services:
       timeout: 3s
       retries: 10
 
+  ai:
+    build:
+      context: .
+      dockerfile: ai/Dockerfile
+    container_name: llmcache-ai
+    environment:
+      AI_DATABASE_URL: postgresql://llmcache:llmcache@postgres:5432/llmcache
+      HF_HOME: /models
+      AI_CACHE_SIMILARITY_THRESHOLD: ${AI_CACHE_SIMILARITY_THRESHOLD:-0.90}
+    volumes:
+      - ai-models:/models
+    ports:
+      - "8000:8000"
+      - "127.0.0.1:50051:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   gateway:
-    build: ./gateway
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
     container_name: llmcache-gateway
     depends_on:
       postgres:
+        condition: service_healthy
+      ai:
         condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/llmcache
       SPRING_DATASOURCE_USERNAME: llmcache
       SPRING_DATASOURCE_PASSWORD: llmcache
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me-1234}
+      AI_MODE: python
+      AI_BASE_URL: http://ai:8000
+      AI_GRPC_HOST: ai
+      AI_GRPC_PORT: 50051
     ports:
       - "8080:8080"
 
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: llmcache-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9091:9090"
+    depends_on:
+      - gateway
+      - ai
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: llmcache-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  envoy:
+    image: envoyproxy/envoy:v1.32-latest
+    container_name: llmcache-envoy
+    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "grpc-web"]
+    volumes:
+      - ./observability/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "8081:8081"
+    depends_on:
+      - gateway
+
+  envoy-ide:
+    image: envoyproxy/envoy:v1.32-latest
+    container_name: llmcache-envoy-ide
+    command: ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "grpc-web-ide"]
+    volumes:
+      - ./observability/envoy-ide.yaml:/etc/envoy/envoy.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8081:8081"
+    profiles:
+      - ide
+
 volumes:
   pgdata:
+  ai-models:
+  prometheus-data:
+  grafana-data:

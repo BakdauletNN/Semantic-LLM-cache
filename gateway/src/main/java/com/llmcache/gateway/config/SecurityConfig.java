@@ -30,10 +30,13 @@ public class SecurityConfig {
                     "/index.html",
                     "/app.js",
                     "/style.css",
+                    "/js/**",
                     "/favicon.ico",
                     "/hello",
                     "/error",
-                    "/api/auth/**"
+                    "/api/auth/**",
+                    "/actuator/health/**",
+                    "/actuator/prometheus"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

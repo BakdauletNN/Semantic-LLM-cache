@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,37 +8,241 @@
 </head>
 <body>
 
-  <section id="auth-view">
-    <h1>Semantic LLM Cache</h1>
-    <input id="email" type="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Пароль (минимум 8 символов)">
-    <div class="row">
-      <button id="login-btn">Войти</button>
-      <button id="register-btn" class="secondary">Регистрация</button>
+  <!-- ============ Sign in / Create account ============ -->
+  <section id="auth-view" class="auth">
+    <div class="auth-hero">
+      <div class="brand"><span class="logo">S</span> Semantic LLM Cache</div>
+      <h1>Stop paying twice for the same answer.</h1>
+      <p class="lead">A gateway between you and your LLM provider. It recognises questions that
+        mean the same thing and answers them from cache, so you spend fewer tokens.</p>
+      <ul class="hero-list">
+        <li><b>Semantic cache</b> finds earlier requests with the same meaning</li>
+        <li><b>Bring your own key</b> &ndash; it stays in your browser, never in our database</li>
+        <li><b>Live analytics</b> shows exactly how many tokens you saved</li>
+      </ul>
     </div>
-    <p id="auth-error" class="error"></p>
+
+    <div class="auth-panel">
+      <form id="auth-form" class="card auth-card" novalidate>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tab-login" class="tab active" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" id="tab-register" class="tab" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <h2 id="auth-title">Welcome back</h2>
+        <p id="auth-subtitle" class="muted">Sign in to continue to your chats.</p>
+
+        <label class="field register-only" hidden>Your name <span class="muted">(optional)</span>
+          <input id="auth-name" type="text" maxlength="80" autocomplete="name" placeholder="Alex">
+        </label>
+        <label class="field">Email
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label class="field">Password
+          <span class="password-wrap">
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 8 characters" required>
+            <button type="button" class="link toggle-pass" data-target="auth-password">Show</button>
+          </span>
+        </label>
+        <label class="field register-only" hidden>Confirm password
+          <input id="auth-password2" type="password" autocomplete="new-password" placeholder="Repeat the password">
+        </label>
+
+        <p id="auth-error" class="error" role="alert"></p>
+        <button id="auth-submit" type="submit" class="primary wide">Sign in</button>
+      </form>
+    </div>
   </section>
 
-  <section id="app-view" hidden>
-    <aside>
-      <div class="user-bar">
-        <span id="user-email"></span>
-        <button id="logout-btn" class="secondary">Выйти</button>
+  <!-- ============ Application ============ -->
+  <section id="app-view" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand light"><span class="logo">S</span> Semantic LLM Cache</div>
+
+      <div class="side-actions">
+        <button id="new-chat-btn" class="primary wide">+ New chat</button>
+        <button id="import-btn" class="ghost wide">Import chat</button>
+        <input id="import-file" type="file" accept=".csv,.json,text/csv,application/json" hidden>
       </div>
-      <button id="new-chat-btn">+ Новый чат</button>
-      <ul id="chat-list"></ul>
+
+      <div class="side-label">Chats</div>
+      <ul id="chat-list" class="chat-list"></ul>
+      <p id="chat-list-empty" class="side-empty" hidden>No chats yet. Create one to get started.</p>
+
+      <div class="user-card">
+        <div id="user-avatar" class="avatar">?</div>
+        <div class="user-meta">
+          <div id="user-name" class="user-name"></div>
+          <div id="user-email" class="user-email"></div>
+        </div>
+        <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">&#9881;</button>
+        <button id="logout-btn" class="icon-btn" title="Log out" aria-label="Log out">&#x2192;</button>
+      </div>
     </aside>
 
-    <main>
-      <div id="messages"></div>
-      <p id="app-error" class="error"></p>
-      <form id="message-form">
-        <input id="message-input" placeholder="Напишите сообщение..." autocomplete="off">
-        <button type="submit">Отправить</button>
-      </form>
+    <main class="main">
+      <header class="topbar">
+        <nav class="tabs inline" role="tablist">
+          <button id="nav-chat" class="tab active" role="tab" aria-selected="true">Chat</button>
+          <button id="nav-analytics" class="tab" role="tab" aria-selected="false">Analytics</button>
+        </nav>
+        <h2 id="chat-title" class="chat-title"></h2>
+        <button id="llm-pill" class="pill" title="Open LLM settings"></button>
+      </header>
+
+      <div id="notice" class="notice" role="alert" hidden></div>
+
+      <!-- Chat tab -->
+      <div id="chat-pane" class="pane">
+        <div id="messages" class="messages">
+          <div id="chat-empty" class="empty">
+            <div class="empty-icon">&#128172;</div>
+            <h3>Pick a chat or start a new one</h3>
+            <p class="muted">Add your API key in Settings, then ask something. Ask a similar question again to see the cache save tokens.</p>
+          </div>
+        </div>
+        <form id="message-form" class="composer">
+          <textarea id="message-input" rows="1" maxlength="4000" placeholder="Message the model&hellip; (Enter to send, Shift+Enter for a new line)"></textarea>
+          <button id="send-btn" type="submit" class="primary">Send</button>
+        </form>
+      </div>
+
+      <!-- Analytics tab -->
+      <div id="analytics-pane" class="pane scroll" hidden>
+        <div id="analytics-empty" class="empty" hidden>
+          <div class="empty-icon">&#128200;</div>
+          <h3>No data yet</h3>
+          <p class="muted">Send a few messages and your token savings will appear here.</p>
+        </div>
+        <div id="analytics-content">
+          <div class="kpis" id="kpis"></div>
+          <div class="grid">
+            <section class="card chart-card wide-card">
+              <h3>Tokens per request</h3>
+              <p class="muted small">Each bar is one answer: tokens spent on the LLM vs tokens saved by the cache.</p>
+              <div id="chart-bars"></div>
+            </section>
+            <section class="card chart-card">
+              <h3>Cumulative tokens</h3>
+              <p class="muted small">The gap between the lines is what the project saved you.</p>
+              <div id="chart-line"></div>
+            </section>
+            <section class="card chart-card">
+              <h3>Where answers came from</h3>
+              <p class="muted small">LLM = paid call, Cache = free, Partial = only changed parts re-asked.</p>
+              <div id="chart-donut"></div>
+            </section>
+          </div>
+          <section class="card">
+            <h3>Recent requests</h3>
+            <div class="table-wrap"><table id="recent-table"></table></div>
+          </section>
+        </div>
+      </div>
     </main>
   </section>
 
-  <script src="/app.js"></script>
+  <!-- ============ Chat context menu ============ -->
+  <div id="chat-menu" class="menu" role="menu" hidden>
+    <button role="menuitem" data-action="rename">Rename</button>
+    <button role="menuitem" data-action="csv">Export as CSV</button>
+    <button role="menuitem" data-action="xlsx">Export as Excel</button>
+    <button role="menuitem" data-action="delete" class="danger">Delete</button>
+  </div>
+
+  <!-- ============ Settings dialog ============ -->
+  <dialog id="settings-dialog" class="dialog wide-dialog">
+    <form method="dialog" class="dialog-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" aria-label="Close">&times;</button>
+    </form>
+
+    <div class="dialog-body">
+      <section>
+        <h3>Profile</h3>
+        <form id="profile-form" class="stack" novalidate>
+          <label class="field">Name
+            <input id="profile-name" type="text" maxlength="80" placeholder="Your name">
+          </label>
+          <label class="field">Email
+            <input id="profile-email" type="email" disabled>
+          </label>
+          <p id="profile-msg" class="form-msg" role="status"></p>
+          <button type="submit" class="primary">Save profile</button>
+        </form>
+      </section>
+
+      <section>
+        <h3>Password</h3>
+        <form id="password-form" class="stack" novalidate>
+          <label class="field">Current password
+            <input id="pw-current" type="password" autocomplete="current-password">
+          </label>
+          <label class="field">New password
+            <input id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+          </label>
+          <label class="field">Repeat new password
+            <input id="pw-new2" type="password" autocomplete="new-password">
+          </label>
+          <p id="password-msg" class="form-msg" role="status"></p>
+          <button type="submit" class="primary">Change password</button>
+        </form>
+      </section>
+
+      <section>
+        <h3>LLM connection</h3>
+        <p class="muted small">This is the model that answers your messages. The key is kept in this browser and is
+          sent with each request; it is never saved on our server.</p>
+        <form id="llm-form" class="stack" novalidate>
+          <label class="field">Provider
+            <select id="llm-preset">
+              <option value="gemini">Google Gemini (free tier available)</option>
+              <option value="openai">OpenAI</option>
+              <option value="custom">Custom (OpenAI-compatible)</option>
+            </select>
+          </label>
+          <label class="field">Connection name
+            <input id="llm-name" type="text" maxlength="40" placeholder="My Gemini">
+          </label>
+          <label class="field">API base URL
+            <input id="llm-base" type="url" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
+          </label>
+          <label class="field">Model
+            <input id="llm-model" type="text" maxlength="100" placeholder="gemini-2.5-flash">
+          </label>
+          <label class="field">API key
+            <span class="password-wrap">
+              <input id="llm-key" type="password" autocomplete="off" placeholder="Paste your API key">
+              <button type="button" class="link toggle-pass" data-target="llm-key">Show</button>
+            </span>
+          </label>
+          <label class="check"><input id="llm-remember" type="checkbox"> Remember on this device
+            <span class="muted small">(otherwise it is forgotten when you close the tab)</span></label>
+          <p id="llm-msg" class="form-msg" role="status"></p>
+          <div class="row">
+            <button type="submit" class="primary">Save connection</button>
+            <button type="button" id="llm-clear" class="ghost">Forget key</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ============ Small text / confirm dialog ============ -->
+  <dialog id="prompt-dialog" class="dialog">
+    <form method="dialog" id="prompt-form" class="dialog-body stack">
+      <h2 id="prompt-title"></h2>
+      <p id="prompt-text" class="muted"></p>
+      <input id="prompt-input" type="text" maxlength="200">
+      <div class="row end">
+        <button value="cancel" class="ghost" id="prompt-cancel">Cancel</button>
+        <button value="ok" class="primary" id="prompt-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

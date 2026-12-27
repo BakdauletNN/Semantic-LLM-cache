@@ -1,1 +1,8 @@
+.venv
 .env
+*.sqlite3
+ai/__pycache__/
+ai/app/__pycache__/
+ai/tests/__pycache__/
+gateway/ui/node_modules/
+gateway/ui/semantic_pb.js

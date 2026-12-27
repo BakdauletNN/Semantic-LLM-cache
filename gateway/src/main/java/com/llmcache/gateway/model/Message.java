@@ -44,6 +44,15 @@ public class Message {
         this.tokensSaved = tokensSaved;
     }
 
+    /** Для импорта чата: сохраняем исходное время сообщения. */
+    public Message(Long chatId, String role, String content, String source,
+                   int tokensUsed, int tokensSaved, Instant createdAt) {
+        this(chatId, role, content, source, tokensUsed, tokensSaved);
+        if (createdAt != null) {
+            this.createdAt = createdAt;
+        }
+    }
+
     public Long getId() { return id; }
     public Long getChatId() { return chatId; }
     public String getRole() { return role; }

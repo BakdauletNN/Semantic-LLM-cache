@@ -2,6 +2,7 @@ package com.llmcache.gateway.controller;
 
 import com.llmcache.gateway.dto.MessageResponse;
 import com.llmcache.gateway.dto.MessageSend;
+import com.llmcache.gateway.llm.LlmSettings;
 import com.llmcache.gateway.model.Message;
 import com.llmcache.gateway.service.MessageService;
 import jakarta.validation.Valid;
@@ -20,13 +21,16 @@ public class MessageController {
     public MessageController(MessageService messageService) {
         this.messageService = messageService;
     }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MessageResponse send(@AuthenticationPrincipal Long userId,
                                 @PathVariable Long chatId,
-                                @Valid @RequestBody MessageSend request) {
-        return toResponse(messageService.send(userId, chatId, request.content()));
+                                @RequestHeader(value = "X-LLM-Key", required = false) String llmKey,
+                                @RequestHeader(value = "X-LLM-Model", required = false) String llmModel,
+                                @RequestHeader(value = "X-LLM-Base-Url", required = false) String llmBaseUrl,
+                                @Valid @RequestBody MessageSend req) {
+        LlmSettings settings = LlmSettings.of(llmKey, llmModel, llmBaseUrl);
+        return toResponse(messageService.send(userId, chatId, req.content(), settings));
     }
 
     @GetMapping

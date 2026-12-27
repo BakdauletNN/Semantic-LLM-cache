@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package semantic.v1;
+
+option java_multiple_files = true;
+option java_package = "com.llmcache.gateway.proto";
+option java_outer_classname = "SemanticProtocol";
+
+service LlmService {
+  rpc Complete(CompletionRequest) returns (CompletionResponse);
+}
+
+service ChatMessageService {
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+}
+
+message CompletionRequest {
+  int64 user_id = 1;
+  int64 chat_id = 2;
+  string message = 3;
+  string api_key = 4;
+  string model = 5;      // optional: empty = AI service default
+  string base_url = 6;   // optional: OpenAI-compatible API base URL
+}
+
+message CompletionResponse {
+  string text = 1;
+  string source = 2;
+  int32 tokens_used = 3;
+  int32 tokens_saved = 4;
+}
+
+message SendMessageRequest {
+  int64 chat_id = 1;
+  string content = 2;
+}
+
+message SendMessageResponse {
+  int64 id = 1;
+  string role = 2;
+  string content = 3;
+  string source = 4;
+  int32 tokens_used = 5;
+  int32 tokens_saved = 6;
+  int64 created_at_epoch_millis = 7;
+}

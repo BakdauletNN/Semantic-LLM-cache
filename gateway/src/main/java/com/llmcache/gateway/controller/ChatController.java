@@ -2,6 +2,7 @@ package com.llmcache.gateway.controller;
 
 import com.llmcache.gateway.dto.ChatResponse;
 import com.llmcache.gateway.dto.ChatRequest;
+import com.llmcache.gateway.dto.ImportChatRequest;
 import com.llmcache.gateway.dto.RenameChatRequest;
 import com.llmcache.gateway.model.Chat;
 import com.llmcache.gateway.service.ChatService;
@@ -27,6 +28,13 @@ public class ChatController {
     public ChatResponse create(@AuthenticationPrincipal Long userId,
                                @Valid @RequestBody ChatRequest request) {
         return toResponse(chatService.create(userId, request.title()));
+    }
+
+    @PostMapping("/import")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ChatResponse importChat(@AuthenticationPrincipal Long userId,
+                                   @Valid @RequestBody ImportChatRequest request) {
+        return toResponse(chatService.importChat(userId, request));
     }
 
     @GetMapping

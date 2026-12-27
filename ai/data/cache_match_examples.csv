@@ -1,0 +1,25 @@
+query,cached_prompt,reuse
+Нужен игровой компьютер с Intel Core i9,Подбери игровой ПК на Intel Core i9,1
+Нужен игровой компьютер с Intel Core i9,Нужен игровой компьютер с Intel Core i7,0
+Найди игровой ПК до 2000 долларов,Подбери игровой компьютер стоимостью не более 2000 долларов,1
+Найди игровой ПК до 1000 долларов,Найди игровой ПК до 2000 долларов,0
+Какой цвет машины лучше выбрать?,Какой цвет автомобиля выбрать?,1
+Лучше красная машина или синяя?,Лучше черная машина или белая?,0
+Как тебя зовут?,Какое у тебя имя?,1
+Как тебя зовут?,Сколько тебе лет?,0
+Посоветуй ноутбук для программирования,Подбери ноутбук для разработки ПО,1
+Посоветуй ноутбук для игр,Посоветуй ноутбук для работы с кодом,0
+Переведи текст на английский,Переведи это на английский язык,1
+Переведи текст на русский,Переведи текст на английский,0
+Напиши рецепт шоколадного торта,Как приготовить шоколадный торт?,1
+Напиши рецепт шоколадного торта,Напиши рецепт яблочного пирога,0
+Нужен автомобиль Toyota Camry,Ищу машину Toyota Camry,1
+Нужен автомобиль Toyota Camry,Нужен автомобиль Honda Accord,0
+what is your name,what's your name,1
+what is your name,what is your age,0
+I need a gaming PC under $2000,Recommend a gaming computer costing less than $2,000,1
+I need a gaming PC under $1000,I need a gaming PC under $2000,0
+Which laptop should I buy for programming?,Recommend a laptop for software development,1
+Which laptop should I buy for gaming?,Which laptop should I buy for programming?,0
+Summarize this article in three points,Give me a three-point summary of this article,1
+Summarize this article in three points,Translate this article into French,0
